@@ -166,6 +166,7 @@ class EditController extends AbstractFrontendController
 
         $user->setTxFemanagerChangerequest('');
         $this->userRepository->update($user);
+        $this->persistenceManager->persistAll();
 
         $this->eventDispatcher->dispatch(new AfterUserUpdateEvent($user, $hash, $status));
         return $this->htmlResponse();

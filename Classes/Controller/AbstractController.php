@@ -278,6 +278,8 @@ abstract class AbstractController extends ActionController
         if ($this->settings['edit']['confirmByAdmin'] ?? null) {
             $dirtyProperties = UserUtility::getDirtyPropertiesFromUser($user);
             $user = UserUtility::rollbackUserWithChangeRequest($user, $dirtyProperties);
+            $this->userRepository->update($user);
+            $this->persistenceManager->persistAll();
             $this->sendMailService->send(
                 'updateRequest',
                 StringUtility::makeEmailArray(
@@ -298,7 +300,7 @@ abstract class AbstractController extends ActionController
             $this->logUtility->log(
                 Log::STATUS_PROFILEUPDATEREFUSEDADMIN,
                 $user,
-                ['dirtyProperties' => $dirtyProperties]
+                ['dirtyProperties' => array_diff_key($dirtyProperties, ['password' => true])]
             );
             $this->addFlashMessage(LocalizationUtility::translate('updateRequest'));
             return $this->redirectByAction('edit', 'requestRedirect', 'edit');

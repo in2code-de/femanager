@@ -84,7 +84,11 @@ class UserGroupSanitizationService implements LoggerAwareInterface
         }
 
         $this->applyUsergroupUids($user, $allowedUids);
-        $this->logUtility->log(Log::STATUS_PROFILEUPDATENOTAUTHORIZED, $user);
+        $this->logUtility->log(
+            Log::STATUS_PROFILEUPDATENOTAUTHORIZED,
+            $user,
+            ['submittedUsergroups' => $submittedUids, 'allowedUsergroups' => $allowedUids]
+        );
         return $user;
     }
 
