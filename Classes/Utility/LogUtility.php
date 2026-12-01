@@ -10,7 +10,6 @@ use In2code\Femanager\Domain\Repository\LogRepository;
 use In2code\Femanager\Event\UserLogEvent;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use TYPO3\CMS\Extbase\Persistence\Generic\PersistenceManager;
 
 /**
  * Class LogUtility
@@ -20,7 +19,6 @@ class LogUtility
     public function __construct(
         private readonly LogRepository $logRepository,
         private readonly EventDispatcherInterface $eventDispatcher,
-        private readonly PersistenceManager $persistenceManager,
     ) {
     }
 
@@ -37,10 +35,6 @@ class LogUtility
             $log->setTitle(LocalizationUtility::translateByState($state));
             $log->setState($state);
 
-            if ($user) {
-                $log->setUser($user);
-            }
-
             if (!empty($additionalProperties)) {
                 try {
                     $properties = json_encode(
@@ -55,10 +49,7 @@ class LogUtility
 
                 $log->setAdditionalProperties($properties);
             }
-            $this->logRepository->add($log);
-            // persist new log (in case an exception is thrown later the log is not persisted)
-            $this->persistenceManager->persistAll();
-
+            $this->logRepository->insertEntry($log, $user);
         }
 
         $this->eventDispatcher->dispatch(new UserLogEvent($user, $state, $additionalProperties));

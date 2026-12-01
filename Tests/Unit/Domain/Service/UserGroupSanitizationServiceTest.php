@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace In2code\Femanager\Tests\Unit\Domain\Service;
 
+use In2code\Femanager\Domain\Model\Log;
 use In2code\Femanager\Domain\Model\User;
 use In2code\Femanager\Domain\Model\UserGroup;
 use In2code\Femanager\Domain\Repository\UserGroupRepository;
@@ -72,8 +73,12 @@ class UserGroupSanitizationServiceTest extends UnitTestCase
     #[Test]
     public function valuesNotInAllowListAreStrippedAndLogged(): void
     {
-        $this->logUtility->expects(self::once())->method('log');
         $user = $this->createUser([2, 4]);
+        $this->logUtility->expects(self::once())->method('log')->with(
+            Log::STATUS_PROFILEUPDATENOTAUTHORIZED,
+            $user,
+            ['submittedUsergroups' => [2, 4], 'allowedUsergroups' => [2]]
+        );
         $settings = ['validation' => ['usergroup' => ['inList' => '1,2,3']]];
 
         $result = $this->service->sanitize($user, $settings, [1]);
