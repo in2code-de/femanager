@@ -68,8 +68,10 @@ class EditController extends AbstractFrontendController
 
         if (!$currentUser instanceof User || $identity === 0 || $token === null || $isSpoof) {
             $logStatus = $isSpoof ? Log::STATUS_PROFILEUPDATEATTEMPTEDSPOOF : Log::STATUS_PROFILEUPDATEREFUSEDSECURITY;
-            $logContext = $isSpoof ? $currentUser : $user;
-            $this->logUtility->log($logStatus, $logContext);
+            $this->discardSubmittedValues($user);
+            if ($currentUser instanceof User) {
+                $this->logUtility->log($logStatus, $currentUser);
+            }
 
             $this->addFlashMessage(
                 LocalizationUtility::translateByState(Log::STATUS_PROFILEUPDATEREFUSEDSECURITY),
@@ -285,5 +287,14 @@ class EditController extends AbstractFrontendController
         if ($fillEmailWithUsername === '1') {
             $user->setEmail($user->getUsername());
         }
+    }
+
+    // A refused submission must not be persisted when Extbase persists at the end of the request
+    protected function discardSubmittedValues(User $user): void
+    {
+        foreach ($user->_getCleanProperties() as $propertyName => $cleanValue) {
+            $user->_setProperty($propertyName, $cleanValue);
+        }
+        $user->_memorizeCleanState();
     }
 }

@@ -224,7 +224,7 @@ abstract class AbstractController extends ActionController
             $this->logUtility->log(
                 Log::STATUS_PROFILEUPDATEREFUSEDADMIN,
                 $user,
-                ['dirtyProperties' => $dirtyProperties]
+                ['dirtyProperties' => array_diff_key($dirtyProperties, ['password' => true])]
             );
             $this->redirectByAction('edit', 'requestRedirect');
             $this->addFlashMessage(LocalizationUtility::translate('updateRequest'));
