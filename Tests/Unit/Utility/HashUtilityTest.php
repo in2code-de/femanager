@@ -59,4 +59,46 @@ class HashUtilityTest extends UnitTestCase
         $hash = HashUtility::createHashForUser($this->user);
         self::assertSame('715e5634c193bbe4', $hash);
     }
+
+    /**
+     * @SuppressWarnings(PHPMD.Superglobals)
+     * @covers ::createHashForUser
+     * @covers ::createScopedHash
+     */
+    public function testScopedHashDiffersFromUserHashOfSuffixedUsername()
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey'] = 'abc';
+        $this->user->_setProperty('uid', 1);
+
+        foreach (['admin', 'show'] as $scope) {
+            $suffixedUser = new User();
+            $suffixedUser->setUsername('foo' . $scope);
+            $suffixedUser->_setProperty('uid', 2);
+
+            self::assertFalse(
+                HashUtility::validHash(HashUtility::createHashForUser($suffixedUser), $this->user, $scope)
+            );
+        }
+    }
+
+    /**
+     * @SuppressWarnings(PHPMD.Superglobals)
+     * @covers ::validHash
+     * @covers ::createScopedHash
+     */
+    public function testScopedHashIsOnlyValidForItsScopeAndUser()
+    {
+        $GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey'] = 'abc';
+        $this->user->_setProperty('uid', 1);
+        $adminHash = HashUtility::createHashForUser($this->user, 'admin');
+
+        $namesake = new User();
+        $namesake->setUsername('foo');
+        $namesake->_setProperty('uid', 2);
+
+        self::assertTrue(HashUtility::validHash($adminHash, $this->user, 'admin'));
+        self::assertFalse(HashUtility::validHash($adminHash, $this->user, 'show'));
+        self::assertFalse(HashUtility::validHash($adminHash, $this->user));
+        self::assertFalse(HashUtility::validHash($adminHash, $namesake, 'admin'));
+    }
 }
