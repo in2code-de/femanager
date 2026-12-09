@@ -10,6 +10,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
  */
 class HashUtility extends AbstractUtility
 {
+    private const HMAC_ADDITIONAL_SECRET = 'femanager/scoped-confirmation';
 
     /**
      * Check if given hash is correct
@@ -33,7 +34,7 @@ class HashUtility extends AbstractUtility
      */
     public static function createHashForUser(User $user, string $suffix = '')
     {
-        return self::hashString($user->getUsername() . $suffix);
+        return $suffix === '' ? self::hashString($user->getUsername()) : self::createScopedHash($user, $suffix);
     }
 
     /**
@@ -46,5 +47,16 @@ class HashUtility extends AbstractUtility
     protected static function hashString($string, $length = 16)
     {
         return GeneralUtility::shortMD5($string . self::getEncryptionKey(), $length);
+    }
+
+    protected static function createScopedHash(User $user, string $scope): string
+    {
+        // throws if no encryption key is configured, the core hmac would accept an empty key
+        self::getEncryptionKey();
+
+        return GeneralUtility::hmac(
+            implode('/', [$scope, (int)$user->getUid(), $user->getUsername()]),
+            self::HMAC_ADDITIONAL_SECRET
+        );
     }
 }
