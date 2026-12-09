@@ -7,7 +7,32 @@ Upgrade
 
 .. only:: html
 
-	:ref:`v13.3.5` | :ref:`v13.0` | :ref:`v8.0` | :ref:`v7.1` | :ref:`v6.0` | :ref:`v5.2` | :ref:`v5.0` | :ref:`v4.0` |
+	:ref:`v13.4.2` | :ref:`v13.3.5` | :ref:`v13.0` | :ref:`v8.0` | :ref:`v7.1` | :ref:`v6.0` | :ref:`v5.2` | :ref:`v5.0` | :ref:`v4.0` |
+
+.. _v13.4.2:
+
+to version 13.4.2 (security update)
+-----------------------------------
+
+Closes a broken authentication in the admin confirmation and the user detail view.
+
+The admin confirmation hash and the hash of the detail view were built from the username and a
+suffix (``admin`` or ``show``). They were therefore identical to the user confirmation hash of a
+second user with the username ``<username>admin`` or ``<username>show``. A visitor could approve
+their own registration or profile change, or open the detail view of another user.
+
+What changed
+""""""""""""
+
+The admin hash and the detail view hash are now HMACs over scope, uid and username. The user
+confirmation hash is unchanged, so pending user confirmation links stay valid.
+
+What you need to do
+"""""""""""""""""""
+
+* Admin confirmation links sent before the update no longer work. Pending registrations can be
+  confirmed in the backend module, pending profile changes have to be submitted again by the user.
+* Detail view links that were saved or shared before the update no longer work.
 
 .. _v13.3.5:
 
