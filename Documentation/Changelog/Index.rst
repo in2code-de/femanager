@@ -5,6 +5,13 @@ Changelog
 =========
 
 -
+      :Version: 8.4.3
+      :Date: 2026-12-15
+      :Changes:
+      * [SECURITY] Prevent log entries from persisting unsaved frontend users, a failed registration no longer leaves an active user without usergroup behind and profile changes that need the admin confirmation are no longer written before the admin decides (GHSA-6w35-4326-vgj8)
+      * [SECURITY] Bind the admin and detail view hashes to scope and uid, they could collide with the user hash of another username - admin and detail view links sent before the update become invalid (GHSA-49rf-hmh6-w9f9)
+
+-
       :Version: 8.4.2
       :Date: 2026-08-25
       :Changes:
