@@ -15,6 +15,13 @@ Changelog
       Release Description
 
 -
+      :Version: 6.4.8
+      :Date: 2026-12-15
+      :Changes:
+
+      * [SECURITY] Bind the admin and detail view hashes to scope and uid, they could collide with the user hash of another username - admin and detail view links sent before the update become invalid (GHSA-49rf-hmh6-w9f9)
+
+-
       :Version: 6.4.7
       :Date: 2026-09-16
       :Changes:
