@@ -5,6 +5,13 @@ Changelog
 =========
 
 -
+      :Version: 7.5.6
+      :Date: 2026-12-15
+      :Changes:
+      * [SECURITY] Prevent refused profile updates from being persisted, an edit with an invalid token or without a user identity no longer writes the submitted data or creates a new user (GHSA-6w35-4326-vgj8)
+      * [SECURITY] Bind the admin and detail view hashes to scope and uid, they could collide with the user hash of another username - admin and detail view links sent before the update become invalid (GHSA-49rf-hmh6-w9f9)
+
+-
       :Version: 7.5.5
       :Date: 2026-08-25
       :Changes:
